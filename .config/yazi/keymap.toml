@@ -1,0 +1,6 @@
+[[manager.prepend_keymap]]
+on   = [ "f", "z" ]
+# Added -E "**/Library/**" to ensure it's blocked at any depth
+exec = 'shell "fd --type f -E \"**/Library/**\" --base-directory ~ | fzf | xargs -I {} yazi --remote reveal \"{}\""'
+desc = "Fuzzy find home (Hard Exclude Library)"
+
