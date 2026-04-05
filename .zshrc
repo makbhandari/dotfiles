@@ -114,10 +114,11 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-if [ -z "$TMUX" ]; then
+#if [ -z "$TMUX" ]; then
   # Attempt to attach to a session named 'main', or create it if it doesn't exist
   #tmux attach-session -t main || tmux new-session -s main
-fi
+#fi
+#
 
 #eval "$(starship init zsh)"
 prompt_dir() {
