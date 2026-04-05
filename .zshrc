@@ -114,10 +114,10 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-#if [ -z "$TMUX" ]; then
+if [ -z "$TMUX" ]; then
   # Attempt to attach to a session named 'main', or create it if it doesn't exist
-  #tmux attach-session -t main || tmux new-session -s main
-#fi
+  tmux attach-session -t main || tmux new-session -s main
+fi
 #
 
 #eval "$(starship init zsh)"
@@ -134,6 +134,7 @@ alias vi='nvim'
 alias ls='lsd'
 alias c='clear'
 alias cd='z'
+alias cls="clear"
 eval $(thefuck --alias)
 
 #For Kiro
