@@ -83,7 +83,7 @@ CASE_SENSITIVE="true"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(git docker aws tmux)
-
+plugins+=(zsh-vi-mode)
 source $ZSH/oh-my-zsh.sh
 # User configuration
 
@@ -116,7 +116,7 @@ source $ZSH/oh-my-zsh.sh
 
 if [ -z "$TMUX" ]; then
   # Attempt to attach to a session named 'main', or create it if it doesn't exist
-  tmux attach-session -t main || tmux new-session -s main
+  #tmux attach-session -t main || tmux new-session -s main
 fi
 #
 
@@ -124,9 +124,18 @@ fi
 prompt_dir() {
   prompt_segment blue $CURRENT_FG '%2~'
 }
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+
+# --- Cross-platform plugin sourcing ---
+# On macOS use Homebrew paths, on Linux use /usr/local/share (Docker)
+if [[ "$OSTYPE" == darwin* ]]; then
+  source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+  source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+else
+  [[ -f /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+  [[ -f /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  [[ -f /usr/local/share/zsh-history-substring-search/zsh-history-substring-search.zsh ]] && source /usr/local/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+fi
 
 alias cat='bat'
 alias ccat='bat'
@@ -143,19 +152,33 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # Kiro CLI post block. Keep at the bottom of this file.
 #[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
-source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
+
+# --- Cross-platform powerlevel10k ---
+if [[ "$OSTYPE" == darwin* ]]; then
+  source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
+else
+  [[ -f /usr/local/share/powerlevel10k/powerlevel10k.zsh-theme ]] && source /usr/local/share/powerlevel10k/powerlevel10k.zsh-theme
+fi
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# Homebrew
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# Homebrew (macOS only)
+if [[ "$OSTYPE" == darwin* ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 
 # zoxide
 eval "$(zoxide init zsh)"
 
 # fzf
-eval "$(fzf --zsh)"
+if [[ "$OSTYPE" == darwin* ]]; then
+  eval "$(fzf --zsh)"
+else
+  # On Debian/Ubuntu, fzf shell integration is in /usr/share/doc/fzf/examples
+  [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+  [[ -f /usr/share/doc/fzf/examples/completion.zsh ]] && source /usr/share/doc/fzf/examples/completion.zsh
+fi
 
 export FZF_DEFAULT_COMMAND='fd --type f --exclude ".git" --exclude "node_modules" --exclude "Library"'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
@@ -166,3 +189,13 @@ _fzf_compgen_path() {
 _fzf_compgen_dir() {
   fd --type d --exclude ".git" --exclude "node_modules" --exclude "Library" . "$1"
 }
+
+# macOS-specific PATH additions
+if [[ "$OSTYPE" == darwin* ]]; then
+  export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+fi
+
+unset PAGER
+export PAGER=cat
+# Added by Kiro CLI
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac
